@@ -279,10 +279,10 @@ for key in "${plain_keys[@]}"; do
   [[ -n "$value" ]] && env_vars+=("$key=$value")
 done
 
-# deploy_app <name> <min> <max> <ingress: external|none> <command...>
+# deploy_app <name> <min> <max> <cpu> <memory> <ingress: external|none> <command...>
 deploy_app() {
-  local name="$1" min="$2" max="$3" ingress="$4"
-  shift 4
+  local name="$1" min="$2" max="$3" cpu="$4" memory="$5" ingress="$6"
+  shift 6
   local command=("$@")
 
   if ! exists az containerapp show --name "$name" --resource-group "$AZURE_RESOURCE_GROUP"; then
@@ -316,7 +316,7 @@ deploy_app() {
 
   log "Deploying $name"
   local update=(--name "$name" --resource-group "$AZURE_RESOURCE_GROUP" --image "$REMOTE_IMAGE"
-    --min-replicas "$min" --max-replicas "$max" --cpu 1.0 --memory 2.0Gi)
+    --min-replicas "$min" --max-replicas "$max" --cpu "$cpu" --memory "$memory")
   [[ ${#env_vars[@]} -gt 0 ]] && update+=(--replace-env-vars "${env_vars[@]}")
   [[ ${#command[@]} -gt 0 ]] && update+=(--command "${command[@]}")
   az containerapp update "${update[@]}" --output none
@@ -335,10 +335,12 @@ PREVIOUS_IMAGE="$(az containerapp show --name "$WEB_APP" --resource-group "$AZUR
 [[ "$PREVIOUS_IMAGE" == *quickstart* ]] && PREVIOUS_IMAGE=""
 
 # Web can scale out: no state lives in process memory (SPEC §1.2).
-deploy_app "$WEB_APP" "$WEB_MIN_REPLICAS" "$WEB_MAX_REPLICAS" external
+# Web peaked at ~940 MiB (Nov 2026 events), so it keeps 1 vCPU / 2 GiB.
+deploy_app "$WEB_APP" "$WEB_MIN_REPLICAS" "$WEB_MAX_REPLICAS" 1.0 2.0Gi external
 # Worker: same image, different command (SPEC §3.2). Jobs are claimed with Sync leases,
-# so more than one worker replica is safe; it does not scale to zero.
-deploy_app "$WORKER_APP" "$WORKER_REPLICAS" "$WORKER_REPLICAS" none /repo/apps/web/worker/start.sh
+# so more than one worker replica is safe; it does not scale to zero. It peaked at ~580 MiB and
+# 0.26 vCPU (Nov 2026 events), so 0.5 vCPU / 1 GiB is enough.
+deploy_app "$WORKER_APP" "$WORKER_REPLICAS" "$WORKER_REPLICAS" 0.5 1.0Gi none /repo/apps/web/worker/start.sh
 
 FQDN="$(az containerapp show --name "$WEB_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
   --query properties.configuration.ingress.fqdn --output tsv)"
