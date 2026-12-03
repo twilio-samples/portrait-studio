@@ -27,7 +27,7 @@ export const BRAND_CORE: Record<StyleId, string> = {
   "pop-art": "Pop art style with halftone dots and high contrast.",
   watercolor: "Soft watercolor painting with flowing brushstrokes and gentle blending.",
   // The lock comes last, so it repeats the sunglasses rule after its eye line (D-38).
-  anime: `Anime style with large expressive eyes and clean line art. ${SUNGLASSES}`,
+  anime: `2D josei moe anime style with large rounded eyes, simplified anime face, fine ink outlines and smooth cel shading. ${SUNGLASSES}`,
   sketch: "Hand-drawn pencil sketch with cross-hatching and graphite shading.",
   "pixel-art": "Pixel art style with visible pixels and retro 16-bit aesthetic.",
 };

@@ -8,6 +8,10 @@ import { COMPOSITION, PRESERVE } from "./defaults";
 /** Cartoon and anime paint eyes onto sunglasses without this (D-38). */
 export const SUNGLASSES = "If a subject wears sunglasses or other glasses that hide the eyes, keep the lenses opaque and reflective as in the photo, and never draw eyes on or through them.";
 
+/** Anime's own preserve line: PRESERVE says "keep the jaw width", which fights the anime chin and cheeks. The brand path swaps it like PRESERVE (build.ts). */
+export const ANIME_PRESERVE =
+  "Preserve accurately for every subject: exact skin tone, hair color and hairstyle, eye color, facial hair, glasses, jewelry, and clothing colors and patterns, as in the photo. Do not let natural features shift or lighten. Keep each person recognizable as themselves and distinct from the others, even with the simplified anime face.";
+
 export const STYLE_IDS = ["cartoon", "pop-art", "watercolor", "anime", "sketch", "pixel-art"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 
@@ -36,11 +40,10 @@ const PARAGRAPHS: Record<StyleId, readonly string[]> = {
     COMPOSITION,
   ],
   anime: [
-    "Create a josei, moe anime style image of the primary subject(s) in the photo. Don't add any person who is not a primary subject in the original photo. Fill the frame with the people and don't leave lots of blank space at the bottom or sides, but always keep the top 10% of the image free as described in the top margin instruction below, even if that means the people sit slightly lower. Never let the edge of the picture cut a head or face off: leave a little space around every head, even if the original photo is cropped there. Preserve objects that the primary subjects are wearing, holding, or interacting with in the original photo, for example a chair they are sitting on, unless the branding instructions below explicitly replace them. Follow the selected background instructions below, preserving the original environment when requested or using the selected replacement background. Do not add other foreground objects unless explicitly requested by the branding instructions. Include all primary subjects specified by the scene count below, but exclude background bystanders, passersby, people partially visible at frame edges, and people on screens or posters.",
-    PRESERVE,
-    `Style: Clean anime illustration with bold outlines, smooth cel-shaded coloring, and large expressive eyes in the person's real eye color. ${SUNGLASSES} Use vibrant colors with clean flat shading and subtle highlights. The style should resemble a high-quality modern anime or manga illustration.`,
-    "Lighting: Bright, clean anime-style lighting with defined shadows and crisp highlights.",
-    `${COMPOSITION} Give them an expressive, confident pose.`,
+    "Transform the people in the photo into a classic 2D Japanese anime illustration in a warm slice-of-life josei moe style. Do not add anyone not in the original photo. Completely re-draw the facial structure into simplified anime proportions rather than tracing realistic human anatomy: use large, rounded moe anime eyes with glossy highlights, a minimalist dot-or-tick anime nose without a realistic nose bridge, and a simplified stylized anime mouth (if smiling with an open mouth, render it as a clean, unified anime mouth shape without individually drawn teeth or realistic lip creases). Give the face slightly fuller cheeks and a shorter, softer, more tapered anime chin.",
+    ANIME_PRESERVE,
+    `Shading & Texture Balance: Use crisp, fine dark-brown ink outlines paired with smooth 2D cel-shading and soft airbrushed rosy cheek blush. Keep a subtle, soft digital-painting texture in the hair strands and gentle fabric shading on clothing, while simplifying heavy photographic wrinkles into clean, stylized anime folds. No semi-realistic 2.5D portraits, no photographic facial proportions, and no Western comic-book realism. ${SUNGLASSES}`,
+    `Composition & Framing: Keep the exact poses, expressions, and only the items the people are wearing, holding, or sitting on from the reference photo. Add no extra people or foreground objects. ${COMPOSITION} Draw the subjects large, without big empty gaps at the bottom or sides, but never cut a head or face off at an edge: leave a little space around every head. The background follows the background instruction below.`,
   ],
   sketch: [
     "Transform this photo into a detailed pencil sketch portrait. Do not add anyone not in the original photo.",
