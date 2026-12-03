@@ -18,7 +18,7 @@ test.describe.serial("booth screen and review (SPEC §10.3, §10.4)", () => {
     await page.goto(BOOTH);
     await expect(page.locator("main[data-state]")).toHaveAttribute("data-state", "live");
     await expect(page.getByRole("heading", { name: "Get your portrait" })).toBeVisible();
-    await expect(page.getByText("Send a selfie")).toBeVisible();
+    await expect(page.getByText("Send a photo")).toBeVisible();
     await expect(page.getByTestId("qr").locator("svg")).toBeVisible();
     await expect(page.getByTestId("slide")).toBeVisible();
     expect(await page.getByTestId("slide").evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1200);

@@ -155,14 +155,14 @@ export const DEFAULT_COPY: Record<Locale, { shareText: string; promo: string; ct
     shareText: "Made at {event}, and on my phone moments later via Twilio Messaging.",
     promo: "Your print is ready! Pick it up at the Twilio booth. Thanks for visiting Portrait Studio, built on Twilio Messaging.",
     ctaHeadline: "Get your portrait",
-    ctaSteps: ["Scan the code", "Send a selfie", "Pick a style"],
+    ctaSteps: ["Scan the code", "Send a photo", "Pick a style"],
   },
   pt_BR: {
     qrText: "Envie esta mensagem para ganhar seu retrato da Twilio no {event}",
     shareText: "Feito no {event} e no meu celular segundos depois, via Twilio Messaging.",
     promo: "Sua impressão está pronta! Retire no estande da Twilio. Obrigado por visitar o Portrait Studio, feito com Twilio Messaging.",
     ctaHeadline: "Faça seu retrato",
-    ctaSteps: ["Escaneie o código", "Envie uma selfie", "Escolha um estilo"],
+    ctaSteps: ["Escaneie o código", "Envie uma foto", "Escolha um estilo"],
   },
 };
 

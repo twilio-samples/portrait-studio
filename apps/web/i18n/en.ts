@@ -37,15 +37,15 @@ export const en = {
     welcomeBack: ({ firstName, privacyUrl }) =>
       `Welcome back, ${firstName}! Tap *I agree* to start. We process your photo to create your portrait. Privacy notice: ${privacyUrl}`,
     agreeOnly: ({ eventName, privacyUrl }) =>
-      `Welcome to Portrait Studio at ${eventName}! We use your selfie to create your artwork and keep it for 7 days. Privacy notice: ${privacyUrl}\n\nTap *I agree* to start.`,
+      `Welcome to Portrait Studio at ${eventName}! We use your photo to create your artwork and keep it for 7 days. Privacy notice: ${privacyUrl}\n\nTap *I agree* to start.`,
     smsAgreeHint: ({ keyword }) => `Reply ${keyword} to start.`,
-    agreeReminder: "Please agree to the privacy notice first, then send your selfie.",
+    agreeReminder: "Please agree to the privacy notice first, then send a photo of you or your pet.",
     askName: ({ eventName }) => `Welcome to Portrait Studio at ${eventName}! What's your full name?`,
     nameInvalid: "Please send your full name (first and last name).",
     askEmail: ({ firstName }) => `Thanks, ${firstName}! What's your email address?`,
     emailInvalid: "That doesn't look like an email address. Please try again.",
     askCode: ({ email, privacyUrl, resendKeyword }) =>
-      `We've sent a 6-digit code to ${email}.\n\nWe use your name, email and selfie to create your portrait and to send you updates and offers from the event organizer. Privacy notice: ${privacyUrl}\n\nBy sending the code you agree to this, including marketing messages. Reply ${resendKeyword} for a new code.`,
+      `We've sent a 6-digit code to ${email}.\n\nWe use your name, email and photo to create your portrait and to send you updates and offers from the event organizer. Privacy notice: ${privacyUrl}\n\nBy sending the code you agree to this, including marketing messages. Reply ${resendKeyword} for a new code.`,
     codeInvalid: ({ resendKeyword }) => `That code didn't work. Please check it and try again, or reply ${resendKeyword} for a new one.`,
     codeResent: ({ email }) => `We've sent a new code to ${email}.`,
     codeLocked: ({ resendKeyword }) => `Too many attempts. Please wait 10 minutes, then reply ${resendKeyword} for a new code.`,
@@ -53,19 +53,19 @@ export const en = {
   },
 
   selfie: {
-    ask: "Send us a selfie and we'll turn it into art!",
-    usingPending: "Thanks! Let's use the selfie you already sent.",
+    ask: "Send us a photo of you or your pet and we'll turn it into art!",
+    usingPending: "Thanks! Let's use the photo you already sent.",
     checking: "Nice photo! Give us a moment to check it…",
     stillChecking: "Still checking your photo, just a moment!",
-    oneAtATime: "One at a time! Send a single selfie and we'll work our magic.",
+    oneAtATime: "One at a time! Send a single photo and we'll work our magic.",
     quotaReached: ({ eventName, max }) =>
       `You've already used your ${max} free ${max === 1 ? "portrait" : "portraits"} for ${eventName}. Thanks for stopping by!`,
-    notAnImage: "That file isn't a photo we can use. Please send a selfie as an image.",
+    notAnImage: "That file isn't a photo we can use. Please send a photo of you or your pet as an image.",
     photoGone: "That photo isn't available any more. Please send a new photo.",
   },
 
   menus: {
-    styleBody: "Great selfie! Pick your art style:",
+    styleBody: "Great photo! Pick your art style:",
     styleButton: "Choose style",
     backgroundBody: "Now pick your background:",
     backgroundButton: "Choose background",
@@ -78,11 +78,11 @@ export const en = {
 
   job: {
     started: "Got it! Your portrait is being created. It'll be ready in about a minute.",
-    moderationRejected: "Sorry, we can't use this photo. Please send a different selfie.",
+    moderationRejected: "Sorry, we can't use this photo. Please send a different one.",
     noFace: "We need a clear photo with a face in it: yours, or your pet's. Please send another one!",
     tooManyPeople: ({ max }) => `We can fit up to ${max} people in a portrait. Please send a photo with ${max} people or fewer.`,
-    reviewFlagged: "That one didn't turn out great. Please send another selfie and we'll try again!",
-    failed: "Sorry, something went wrong while creating your portrait. Please send your selfie again.",
+    reviewFlagged: "That one didn't turn out great. Please send another photo and we'll try again!",
+    failed: "Sorry, something went wrong while creating your portrait. Please send your photo again.",
   },
 
 
@@ -125,7 +125,7 @@ export const en = {
     printSmsHintOne: "Reply PRINT 1 to print it.",
     printSmsHintMany: "Reply PRINT and the number, e.g. PRINT 1. 1 is your newest.",
     printMenuNone: "You've used all your prints for this event.",
-    printMenuEmpty: "You don't have a portrait to print yet. Send us a selfie first!",
+    printMenuEmpty: "You don't have a portrait to print yet. Send us a photo of you or your pet first!",
     printHint: ({ printsLeft }) => `Or reply PRINT to print one of your portraits${printsLeft === Infinity ? "" : ` (${printsLeft} ${printsLeft === 1 ? "print" : "prints"} left)`}.`,
   },
 
