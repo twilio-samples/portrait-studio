@@ -140,7 +140,7 @@ Other documents: [PROMPTS.md](PROMPTS.md) holds the AI prompts taken word for wo
 | Process | Responsibilities |
 |---|---|
 | **web** (Next.js, Node runtime) | Webhooks, admin UI, booth screen, share page, agent API, Sync token endpoints |
-| **worker** (same Docker image, started with a different command) | Checks photos, runs generation jobs, delivers, and settles prints. Long-running work never runs inside a webhook request. Polls Sync and claims each job with a Sync conditional update (§3.4). |
+| **worker** (same Docker image, started with a different command) | Checks photos, runs generation jobs, delivers, and settles prints. Long-running work never runs inside a webhook request. Polls Sync and claims each job with a Sync conditional update (§3.4). On Azure it scales to zero when no event is live and no work is left (D-58). |
 | **print-agent** (on the booth computer) | Pulls and prints the event's print jobs (§11) |
 
 - Locally: `docker compose --env-file .env.local up --build` starts `web`, `worker` and Azurite (the flag is required, see compose.yaml).
