@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     const result = await workerDemand({ sync: getServices().sync, events: await getEventRepo() });
     return Response.json(result, { headers: { "cache-control": "no-store" } });
   } catch (err) {
-    // With no fallback configured, KEDA should keep the current replica count while the scaler errors.
+    // While the scaler errors, Azure keeps the current replica count (checked, D-58).
     log.error({ event: "worker_demand_failed", err: (err as Error).message }, "worker demand failed");
     return new Response("Unavailable", { status: 503 });
   }

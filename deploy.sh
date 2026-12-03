@@ -384,15 +384,17 @@ revision_running() {
     --revision "$rev" --query properties.runningState --output tsv 2>/dev/null || true)"
   [[ "$state" == Running* ]]
 }
-# The worker may sit at zero replicas (D-58), so it counts once its revision is provisioned
-# and not failing. CI starts the worker from the image (`worker/main.ts --check`) on every commit.
+# The worker may sit at zero replicas (D-58): its revision then reports `ScaledToZero`. It counts
+# once provisioned and not failing. CI starts the worker from the image (`worker/main.ts --check`).
 worker_revision_ok() {
   local rev prov state
   rev="$(az containerapp show --name "$WORKER_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
     --query properties.latestRevisionName --output tsv)"
-  read -r prov state < <(az containerapp revision show --name "$WORKER_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
-    --revision "$rev" --query "[properties.provisioningState, properties.runningState]" --output tsv 2>/dev/null || true)
-  [[ "${prov:-}" == Provisioned && -n "${state:-}" && "$state" != Failed* && "$state" != Degraded* ]]
+  prov="$(az containerapp revision show --name "$WORKER_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
+    --revision "$rev" --query properties.provisioningState --output tsv 2>/dev/null || true)"
+  state="$(az containerapp revision show --name "$WORKER_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
+    --revision "$rev" --query properties.runningState --output tsv 2>/dev/null || true)"
+  [[ "$prov" == Provisioned && -n "$state" && "$state" != Failed* && "$state" != Degraded* ]]
 }
 verify_release() {
   local i

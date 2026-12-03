@@ -792,9 +792,11 @@ Some events have no big screen. A per-event setting, **Booth screen**, on by def
   non-draft event. Otherwise it can stop. `lib/pipeline/demand.ts` counts this; `/api/worker-demand` returns it as `{"demand": n, "live", "jobs", "prints"}`.
 - **Who scales it:** Azure, not the app. A KEDA `metrics-api` rule on the worker Container App polls the endpoint every 30 s (min 0, max `WORKER_REPLICAS`, target 1 per replica) and
   stops the worker about five minutes after `n` drops to 0. The web app needs no Azure permissions, and a missed state change cannot leave the worker on or off by mistake. If the endpoint
-  fails, KEDA should keep the current replica count (no fallback is configured).
+  fails, the current replica count stays: a running worker is not stopped mid-event because the web app or Sync has a problem, and a stopped one stays stopped (no photos arrive then anyway).
 - **Not counted:** prints still queued at the booth (the agent prints them without the worker; once `printed`, they count and the worker starts) and jobs waiting for a style choice.
 - **Cost of the choice:** the first job after a quiet period waits for the worker to start (under a minute). During a live event the worker is already running.
 - **Auth:** a bearer token derived from `MEDIA_SIGNING_SECRET` (HMAC-SHA256 of `worker-demand`), so there is no new secret to configure. The counts are not personal data.
 - **Locally:** unchanged. Nothing polls the endpoint, and compose or `pnpm --filter web worker` run the worker all the time.
-- **Checked:** unit tests for the counting and the token, and that `openssl` in `deploy.sh` derives the same token as the app. **Not checked:** the scale rule on Azure, including what KEDA does when the endpoint fails.
+- **Checked:** unit tests for the counting and the token, and that `openssl` in `deploy.sh` derives the same token as the app. On Azure (2026-12-03, two temporary Container Apps in the real environment,
+  created with the same `az` arguments as `deploy.sh`): the rule polls every 15–30 s with the bearer token; demand 0 scaled the app to zero after the 300 s cooldown, and the revision then reports
+  `Provisioned` / `ScaledToZero` (the deploy check accepts this); demand 1 started a replica within about 70 s; an unreadable response (`{"demand": null}`) for over 7 minutes left the running replica alone.
