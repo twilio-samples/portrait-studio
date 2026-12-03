@@ -335,8 +335,10 @@ PREVIOUS_IMAGE="$(az containerapp show --name "$WEB_APP" --resource-group "$AZUR
 [[ "$PREVIOUS_IMAGE" == *quickstart* ]] && PREVIOUS_IMAGE=""
 
 # Web can scale out: no state lives in process memory (SPEC §1.2).
-# Web peaked at ~940 MiB (Nov 2026 events), so it keeps 1 vCPU / 2 GiB.
-deploy_app "$WEB_APP" "$WEB_MIN_REPLICAS" "$WEB_MAX_REPLICAS" 1.0 2.0Gi external
+# Web: 0.5 vCPU / 1 GiB. At 2 GiB a pod kept growing to ~940 MiB over busy event days (Nov 2026),
+# but under a 1 GiB limit Node caps its heap at ~560 MiB and collects sooner; a local load test
+# (pages, media and selfie normalization) stayed under ~810 MiB. More replicas absorb load spikes.
+deploy_app "$WEB_APP" "$WEB_MIN_REPLICAS" "$WEB_MAX_REPLICAS" 0.5 1.0Gi external
 # Worker: same image, different command (SPEC §3.2). Jobs are claimed with Sync leases,
 # so more than one worker replica is safe; it does not scale to zero. It peaked at ~580 MiB and
 # 0.26 vCPU (Nov 2026 events), so 0.5 vCPU / 1 GiB is enough.
