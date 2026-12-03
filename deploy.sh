@@ -5,7 +5,7 @@
 # Creates or updates: resource group, Container Registry, Log Analytics, Container Apps
 # environment, Storage account + container + 7-day lifecycle rule (SPEC §7), and two
 # Container Apps from the same image (SPEC §3.2): web (external ingress) and worker
-# (no ingress).
+# (no ingress; scales to zero when no event is live and no work is left, D-58).
 set -euo pipefail
 
 APP_PORT=3000
@@ -22,6 +22,7 @@ exists() { "$@" >/dev/null 2>&1; }
 
 require az
 require git
+require openssl
 
 # Every az call goes through this function: a time limit (one call once hung for 13 hours)
 # and retries for network errors (SSL EOF, connection resets, 429/5xx). Other errors, such
@@ -278,6 +279,12 @@ for key in "${plain_keys[@]}"; do
   value="${!key:-}"
   [[ -n "$value" ]] && env_vars+=("$key=$value")
 done
+# The worker's scale rule calls /api/worker-demand with this token, derived from
+# MEDIA_SIGNING_SECRET like the app does (lib/auth/demand-token.ts, D-58).
+WORKER_DEMAND_TOKEN="$(printf worker-demand | openssl dgst -sha256 -hmac "$MEDIA_SIGNING_SECRET" -r | cut -d' ' -f1)"
+secret_args+=("worker-demand-token=$WORKER_DEMAND_TOKEN")
+# Extra `az containerapp update` arguments for the next deploy_app call (the worker's scale rule).
+extra_update_args=()
 
 # deploy_app <name> <min> <max> <cpu> <memory> <ingress: external|none> <command...>
 deploy_app() {
@@ -319,6 +326,7 @@ deploy_app() {
     --min-replicas "$min" --max-replicas "$max" --cpu "$cpu" --memory "$memory")
   [[ ${#env_vars[@]} -gt 0 ]] && update+=(--replace-env-vars "${env_vars[@]}")
   [[ ${#command[@]} -gt 0 ]] && update+=(--command "${command[@]}")
+  [[ ${#extra_update_args[@]} -gt 0 ]] && update+=("${extra_update_args[@]}")
   az containerapp update "${update[@]}" --output none
 
   if [[ "$ingress" == "external" ]]; then
@@ -339,13 +347,20 @@ PREVIOUS_IMAGE="$(az containerapp show --name "$WEB_APP" --resource-group "$AZUR
 # but under a 1 GiB limit Node caps its heap at ~560 MiB and collects sooner; a local load test
 # (pages, media and selfie normalization) stayed under ~810 MiB. More replicas absorb load spikes.
 deploy_app "$WEB_APP" "$WEB_MIN_REPLICAS" "$WEB_MAX_REPLICAS" 0.5 1.0Gi external
-# Worker: same image, different command (SPEC §3.2). Jobs are claimed with Sync leases,
-# so more than one worker replica is safe; it does not scale to zero. It peaked at ~580 MiB and
-# 0.26 vCPU (Nov 2026 events), so 0.5 vCPU / 1 GiB is enough.
-deploy_app "$WORKER_APP" "$WORKER_REPLICAS" "$WORKER_REPLICAS" 0.5 1.0Gi none /repo/apps/web/worker/start.sh
 
 FQDN="$(az containerapp show --name "$WEB_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
   --query properties.configuration.ingress.fqdn --output tsv)"
+
+# Worker: same image, different command (SPEC §3.2). Jobs are claimed with Sync leases,
+# so more than one worker replica is safe. It peaked at ~580 MiB and 0.26 vCPU (Nov 2026
+# events), so 0.5 vCPU / 1 GiB is enough. It scales to zero (D-58): a KEDA metrics-api rule
+# polls the web app's /api/worker-demand every 30 s and runs the worker while an event is
+# live or jobs and prints are left; WORKER_REPLICAS is the maximum.
+extra_update_args=(--scale-rule-name worker-demand --scale-rule-type metrics-api
+  --scale-rule-metadata "url=https://$FQDN/api/worker-demand" valueLocation=demand targetValue=1 authMode=bearer
+  --scale-rule-auth token=worker-demand-token)
+deploy_app "$WORKER_APP" 0 "$WORKER_REPLICAS" 0.5 1.0Gi none /repo/apps/web/worker/start.sh
+extra_update_args=()
 
 # First deploy: the URL only exists once the web app does. Twilio webhooks, share links and
 # print downloads all need it, so set it on both apps now instead of asking for a second run.
@@ -359,7 +374,7 @@ if [[ -z "${PUBLIC_BASE_URL:-}" && -n "$FQDN" ]]; then
 fi
 
 # --- Verify, or roll back ------------------------------------------------------
-# A release counts only when both new revisions run and the web app reaches Sync and
+# A release counts only when both new revisions are up and the web app reaches Sync and
 # Blob (/healthz/ready). Otherwise both apps go back to the image that ran before.
 revision_running() {
   local app="$1" rev state
@@ -369,10 +384,20 @@ revision_running() {
     --revision "$rev" --query properties.runningState --output tsv 2>/dev/null || true)"
   [[ "$state" == Running* ]]
 }
+# The worker may sit at zero replicas (D-58), so it counts once its revision is provisioned
+# and not failing. CI starts the worker from the image (`worker/main.ts --check`) on every commit.
+worker_revision_ok() {
+  local rev prov state
+  rev="$(az containerapp show --name "$WORKER_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
+    --query properties.latestRevisionName --output tsv)"
+  read -r prov state < <(az containerapp revision show --name "$WORKER_APP" --resource-group "$AZURE_RESOURCE_GROUP" \
+    --revision "$rev" --query "[properties.provisioningState, properties.runningState]" --output tsv 2>/dev/null || true)
+  [[ "${prov:-}" == Provisioned && -n "${state:-}" && "$state" != Failed* && "$state" != Degraded* ]]
+}
 verify_release() {
   local i
   for i in $(seq 1 30); do
-    if revision_running "$WEB_APP" && revision_running "$WORKER_APP" \
+    if revision_running "$WEB_APP" && worker_revision_ok \
       && curl -sf --max-time 10 "https://$FQDN/healthz/ready" >/dev/null; then
       return 0
     fi
@@ -392,7 +417,7 @@ if ! verify_release; then
   fi
   die "release $IMAGE_TAG failed verification (first deploy, nothing to roll back to)"
 fi
-echo "Verified: both revisions are running and /healthz/ready returns 200."
+echo "Verified: both revisions are up and /healthz/ready returns 200."
 
 cat <<EOF
 

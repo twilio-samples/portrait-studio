@@ -11,10 +11,19 @@ The web app and the worker are built from **one image** (SPEC §3.2). By default
 | App | Command | Ingress | Replicas |
 |---|---|---|---|
 | `portrait-studio-web` | `node apps/web/server.js` (image default) | external, port 3000 | 1–3 (`WEB_MIN_REPLICAS`/`WEB_MAX_REPLICAS`) |
-| `portrait-studio-worker` | `/repo/apps/web/worker/start.sh` | none | `WORKER_REPLICAS` (default 1) |
+| `portrait-studio-worker` | `/repo/apps/web/worker/start.sh` | none | 0–`WORKER_REPLICAS` (default 1), see below |
 
 All state lives in Twilio Sync and Blob Storage (SPEC §1.2), so running more replicas is safe. Jobs are claimed with
 Sync leases.
+
+**The worker scales to zero (D-58).** It runs only while it has something to do. A KEDA `metrics-api` scale rule
+polls the web app's `/api/worker-demand` every 30 s. The endpoint returns `{"demand": n}`: live events plus jobs
+and prints still to process. While `n` is above 0 the worker runs, up to `WORKER_REPLICAS` replicas; about five
+minutes after it drops to 0, the worker stops. So between events it costs nothing, and after **End** or
+**Break** it finishes the photos and prints in progress first. Going live starts it within about a minute.
+The endpoint needs a bearer token that both sides derive from `MEDIA_SIGNING_SECRET`; `deploy.sh` stores it as
+the worker secret `worker-demand-token`. Locally nothing polls the endpoint, and `docker compose` and
+`pnpm --filter web worker` run the worker all the time, as before.
 
 `./deploy.sh` creates or updates:
 - the resource group
@@ -32,7 +41,8 @@ The image is built without secrets. All configuration is read at runtime from en
 ### Alternative: one Container App with two containers
 
 You can also run web and worker as two containers in **one** Container App. They then share a revision
-and scale together, which suits small events. Deploy with `./deploy.sh` as usual, then replace the two-app
+and scale together, which suits small events. The worker then cannot scale to zero on its own (D-58), and the
+web app loses the cheaper idle rate, because the worker keeps the shared replica active. Deploy with `./deploy.sh` as usual, then replace the two-app
 setup with a YAML revision:
 
 ```sh
@@ -95,7 +105,7 @@ in `.env.local` or exporting them before you run it:
 | `AZURE_STORAGE_CONTAINER` | `portrait-studio` |
 | `WEB_MIN_REPLICAS` / `WEB_MAX_REPLICAS` | `1` / `3` |
 | `AZURE_WEB_APP_NAME` / `AZURE_WORKER_APP_NAME` | `<AZURE_APP_NAME>-web` / `<AZURE_APP_NAME>-worker` |
-| `WORKER_REPLICAS` | `1` |
+| `WORKER_REPLICAS` | `1`: the most worker replicas; it scales from 0 to this (D-58) |
 | `WORKER_CONCURRENCY` | not set; the app default (2, range 1–8) applies. Passed to both apps when set. |
 | `IMAGE_NAME` | `portrait-studio` |
 | `IMAGE_TAG` | the current git short SHA |

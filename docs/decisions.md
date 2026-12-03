@@ -786,3 +786,15 @@ Some events have no big screen. A per-event setting, **Booth screen**, on by def
 - **Checked:** 6 tries per variant on one photo, 4 per variant on two more, and two full-quality generations. **Not checked:** how often the old prompt was refused in production (1 of 184 jobs at LeadDev Berlin was
   `generation_refused`, with a different, older prompt and model), and the other styles over many photos.
 
+### D-58 The worker scales to zero when no event is live and no work is left (changes §3.2)
+*2026-12-03. The worker ran one replica all the time, and its constant polling of Sync kept it at Azure's active rate: in November 2026 it cost about $67, the web app about $26.*
+- **Rule:** the worker is needed while any event is live, or while jobs (`screening`, `queued`, `processing`) or prints (finished but not settled, or stuck past their lease) are left in a
+  non-draft event. Otherwise it can stop. `lib/pipeline/demand.ts` counts this; `/api/worker-demand` returns it as `{"demand": n, "live", "jobs", "prints"}`.
+- **Who scales it:** Azure, not the app. A KEDA `metrics-api` rule on the worker Container App polls the endpoint every 30 s (min 0, max `WORKER_REPLICAS`, target 1 per replica) and
+  stops the worker about five minutes after `n` drops to 0. The web app needs no Azure permissions, and a missed state change cannot leave the worker on or off by mistake. If the endpoint
+  fails, KEDA should keep the current replica count (no fallback is configured).
+- **Not counted:** prints still queued at the booth (the agent prints them without the worker; once `printed`, they count and the worker starts) and jobs waiting for a style choice.
+- **Cost of the choice:** the first job after a quiet period waits for the worker to start (under a minute). During a live event the worker is already running.
+- **Auth:** a bearer token derived from `MEDIA_SIGNING_SECRET` (HMAC-SHA256 of `worker-demand`), so there is no new secret to configure. The counts are not personal data.
+- **Locally:** unchanged. Nothing polls the endpoint, and compose or `pnpm --filter web worker` run the worker all the time.
+- **Checked:** unit tests for the counting and the token, and that `openssl` in `deploy.sh` derives the same token as the app. **Not checked:** the scale rule on Azure, including what KEDA does when the endpoint fails.
