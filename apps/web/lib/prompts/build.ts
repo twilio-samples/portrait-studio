@@ -5,7 +5,7 @@ import { brandBlock, brandScene, PRESERVE_BRAND, styleLock } from "./brand";
 import { PRESERVE } from "./defaults";
 import { animalLine, finalReminder, type Scene, sceneLine } from "./scene";
 import { type FrameClearance, frameLine, topFreeLine, topFreeReminder } from "./frame";
-import { type StyleId, stylePrompt } from "./styles";
+import { ANIME_PRESERVE, type StyleId, stylePrompt } from "./styles";
 
 /**
  * Generation prompt (SPEC §9.3), joined with "\n" as in PROMPTS.md §E:
@@ -22,7 +22,7 @@ export function buildPrompt(style: StyleId, background: BackgroundId, scene: Sce
   const animals = animalLine(scene);
   if (!brand) return [stylePrompt(style), sceneLine(scene), ...(animals ? [animals] : []), backgroundPrompt(background), topFreeLine(background), ...(frame ? [frame] : []), finalReminder(scene) + topFreeReminder(background)].join("\n");
   return [
-    stylePrompt(style).replace(PRESERVE, PRESERVE_BRAND),
+    stylePrompt(style).replace(PRESERVE, PRESERVE_BRAND).replace(ANIME_PRESERVE, PRESERVE_BRAND),
     sceneLine(scene),
     ...(animals ? [animals] : []),
     brandBlock(brand, scene),
