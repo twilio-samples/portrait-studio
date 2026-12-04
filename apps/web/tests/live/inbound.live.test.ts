@@ -63,7 +63,7 @@ describe.skipIf(!live)("inbound webhook (live, local only)", () => {
     try {
       await send(`Hi! I want my portrait ${slug}`); // reply: consent prompt with an "I agree" button
       expect(await session()).toMatchObject({ step: "awaiting_agree", optedIn: false });
-      await send("", { ButtonPayload: "ps:agree" }); // reply: "Send us a selfie…"
+      await send("", { ButtonPayload: "ps:agree" }); // reply: "Send us a photo of you or your pet…"
       expect(await session()).toMatchObject({ step: "ready", optedIn: true });
       expect(await sync.raw.getItem(Global.bindings, key)).toMatchObject({ data: { eventSlug: slug } });
 

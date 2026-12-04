@@ -36,15 +36,15 @@ export const pt_BR = {
     welcomeBack: ({ firstName, privacyUrl }) =>
       `Que bom te ver de novo, ${firstName}! Toque em *Eu concordo* para começar. Usamos sua foto para criar seu retrato. Aviso de privacidade: ${privacyUrl}`,
     agreeOnly: ({ eventName, privacyUrl }) =>
-      `Bem-vindo ao Portrait Studio no ${eventName}! Usamos sua selfie para criar sua arte e a guardamos por 7 dias. Aviso de privacidade: ${privacyUrl}\n\nToque em *Eu concordo* para começar.`,
+      `Bem-vindo ao Portrait Studio no ${eventName}! Usamos sua foto para criar sua arte e a guardamos por 7 dias. Aviso de privacidade: ${privacyUrl}\n\nToque em *Eu concordo* para começar.`,
     smsAgreeHint: ({ keyword }) => `Responda ${keyword} para começar.`,
-    agreeReminder: "Primeiro aceite o aviso de privacidade e depois envie sua selfie.",
+    agreeReminder: "Primeiro aceite o aviso de privacidade e depois envie uma foto sua ou do seu pet.",
     askName: ({ eventName }) => `Bem-vindo ao Portrait Studio no ${eventName}! Qual é o seu nome completo?`,
     nameInvalid: "Envie seu nome completo (nome e sobrenome).",
     askEmail: ({ firstName }) => `Obrigado, ${firstName}! Qual é o seu e-mail?`,
     emailInvalid: "Esse e-mail não parece válido. Tente de novo.",
     askCode: ({ email, privacyUrl, resendKeyword }) =>
-      `Enviamos um código de 6 dígitos para ${email}.\n\nUsamos seu nome, e-mail e selfie para criar seu retrato e para enviar novidades e ofertas do organizador do evento. Aviso de privacidade: ${privacyUrl}\n\nAo enviar o código, você concorda com isso, incluindo mensagens de marketing. Responda ${resendKeyword} para receber um novo código.`,
+      `Enviamos um código de 6 dígitos para ${email}.\n\nUsamos seu nome, e-mail e foto para criar seu retrato e para enviar novidades e ofertas do organizador do evento. Aviso de privacidade: ${privacyUrl}\n\nAo enviar o código, você concorda com isso, incluindo mensagens de marketing. Responda ${resendKeyword} para receber um novo código.`,
     codeInvalid: ({ resendKeyword }) => `Esse código não funcionou. Confira e tente de novo, ou responda ${resendKeyword} para receber outro.`,
     codeResent: ({ email }) => `Enviamos um novo código para ${email}.`,
     codeLocked: ({ resendKeyword }) => `Muitas tentativas. Aguarde 10 minutos e responda ${resendKeyword} para receber um novo código.`,
@@ -52,19 +52,19 @@ export const pt_BR = {
   },
 
   selfie: {
-    ask: "Envie uma selfie e nós a transformamos em arte!",
-    usingPending: "Obrigado! Vamos usar a selfie que você já enviou.",
+    ask: "Envie uma foto sua ou do seu pet e nós a transformamos em arte!",
+    usingPending: "Obrigado! Vamos usar a foto que você já enviou.",
     checking: "Bela foto! Só um instante enquanto a verificamos…",
     stillChecking: "Ainda verificando sua foto, só um instante!",
-    oneAtATime: "Uma de cada vez! Envie uma única selfie e nós fazemos a mágica.",
+    oneAtATime: "Uma de cada vez! Envie uma única foto e nós fazemos a mágica.",
     quotaReached: ({ eventName, max }) =>
       `Você já usou ${max === 1 ? "o seu retrato gratuito" : `os seus ${max} retratos gratuitos`} do ${eventName}. Obrigado pela visita!`,
-    notAnImage: "Esse arquivo não é uma foto que possamos usar. Envie uma selfie como imagem.",
+    notAnImage: "Esse arquivo não é uma foto que possamos usar. Envie uma foto sua ou do seu pet como imagem.",
     photoGone: "Essa foto não está mais disponível. Envie uma nova foto, por favor.",
   },
 
   menus: {
-    styleBody: "Ótima selfie! Escolha o estilo:",
+    styleBody: "Ótima foto! Escolha o estilo:",
     styleButton: "Escolher estilo",
     backgroundBody: "Agora escolha o fundo:",
     backgroundButton: "Escolher fundo",
@@ -77,11 +77,11 @@ export const pt_BR = {
 
   job: {
     started: "Recebido! Seu retrato está sendo criado. Fica pronto em cerca de um minuto.",
-    moderationRejected: "Desculpe, não podemos usar esta foto. Envie outra selfie.",
+    moderationRejected: "Desculpe, não podemos usar esta foto. Envie outra.",
     noFace: "Precisamos de uma foto com um rosto bem visível: o seu ou o do seu pet. Envie outra!",
     tooManyPeople: ({ max }) => `Cabem até ${max} pessoas em um retrato. Envie uma foto com no máximo ${max} pessoas.`,
-    reviewFlagged: "Essa não ficou tão boa. Envie outra selfie que tentamos de novo!",
-    failed: "Desculpe, algo deu errado ao criar seu retrato. Envie sua selfie de novo.",
+    reviewFlagged: "Essa não ficou tão boa. Envie outra foto que tentamos de novo!",
+    failed: "Desculpe, algo deu errado ao criar seu retrato. Envie sua foto de novo.",
   },
 
 
@@ -124,7 +124,7 @@ export const pt_BR = {
     printSmsHintOne: "Responda IMPRIMIR 1 para imprimir.",
     printSmsHintMany: "Responda IMPRIMIR e o número, por exemplo IMPRIMIR 1. O 1 é o mais recente.",
     printMenuNone: "Você já usou todas as suas impressões neste evento.",
-    printMenuEmpty: "Você ainda não tem um retrato para imprimir. Mande uma selfie primeiro!",
+    printMenuEmpty: "Você ainda não tem um retrato para imprimir. Mande uma foto sua ou do seu pet primeiro!",
     printHint: ({ printsLeft }) => `Ou responda IMPRIMIR para imprimir um dos seus retratos${printsLeft === Infinity ? "" : ` (${printsLeft} ${printsLeft === 1 ? "impressão" : "impressões"} restantes)`}.`,
   },
 

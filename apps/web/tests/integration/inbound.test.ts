@@ -70,7 +70,7 @@ async function world(): Promise<World> {
   const memory = { lookup: vi.fn(async () => null), get: vi.fn(async () => null), upsert: vi.fn(async () => "mem_profile_new"), deleteProfile: vi.fn(async () => {}) };
   const verifier = { send: vi.fn(async () => "sent" as const), check: vi.fn(async () => "wrong" as const) };
   const image = await jpeg();
-  const chat: World["chat"] = { next: "reply", text: "Hi! Send us a selfie.", calls: [] };
+  const chat: World["chat"] = { next: "reply", text: "Hi! Send us a photo of you or your pet.", calls: [] };
   const fakeChat = {
     responses: {
       create: vi.fn(async (p: { input: { role: string; content: string }[] }) => {
@@ -756,8 +756,8 @@ describe("inbound webhook handler (integration, mocked Twilio + Sync)", () => {
     await w.say(WA, "#ev");
     await w.say(WA, "", { selection: ACTION.agree });
     const before = (await w.fake.getItem(eventObjects("ev").sessions, "whatsapp:+447700900123"))!.data;
-    w.chat.text = "Hello! **Send** a selfie and pick Anime or Sketch.";
-    expect(await w.say(WA, "what is this booth?")).toEqual(["Hello! Send a selfie and pick Anime or Sketch."]);
+    w.chat.text = "Hello! **Send** a photo and pick Anime or Sketch.";
+    expect(await w.say(WA, "what is this booth?")).toEqual(["Hello! Send a photo and pick Anime or Sketch."]);
     const call = w.chat.calls.at(-1)!;
     expect(call.user).toBe("what is this booth?");
     expect(call.developer).toContain('event called "Event ev"');

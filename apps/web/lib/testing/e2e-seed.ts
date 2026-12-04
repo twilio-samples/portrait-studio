@@ -25,7 +25,7 @@ async function seedBooth(): Promise<void> {
   const events = await getEventRepo();
   const slug = "e2e-booth";
   if (await events.get(slug)) return;
-  await events.create(slug, { ...defaultConfig("E2E Booth", "+13203780782"), printCalibration: { top: 1, right: 2, bottom: 3, left: 4 }, ctaText: { headline: "Get your portrait", steps: ["Scan the code", "Send a selfie", "Pick a style"] } });
+  await events.create(slug, { ...defaultConfig("E2E Booth", "+13203780782"), printCalibration: { top: 1, right: 2, bottom: 3, left: 4 }, ctaText: { headline: "Get your portrait", steps: ["Scan the code", "Send a photo", "Pick a style"] } });
   await events.setState(slug, "live");
   const ev = eventObjects(slug);
   for (const m of [ev.jobs, ev.slideshow, ev.print]) await sync.ensureMap(m);

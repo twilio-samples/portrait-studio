@@ -5,7 +5,7 @@ and the other docs refer to them. Where a section was changed by a product decis
 for example (D-18); [docs/decisions.md](docs/decisions.md) holds the history and the reasons.
 
 **What it is.** A photo booth for events.
-- Attendees scan a QR code and send a selfie by WhatsApp or SMS.
+- Attendees scan a QR code and send a photo of themselves or their pet by WhatsApp or SMS.
 - They get back a stylized AI portrait.
 - They can choose to print it at the booth, and to show it on the booth screen.
 
@@ -358,7 +358,7 @@ In the admin form, an option that depends on a switched-off setting is ignored w
 | Delivered | See §6 |
 | Moderation flagged | Localized "can't use this photo" message, plus an invitation to send another. Does not count toward quota. |
 | No face (a person's or a pet's), or more than 6 people | Localized message ("we need a clear photo with a face: yours, or your pet's" / "up to 6 people"), plus an invitation to resend. Sent right after the photo, before any menu (§5.5). |
-| AI review flagged | Localized "that one didn't turn out great — please send another selfie". The job goes to the admin review list (§10.3). Does not count toward quota. |
+| AI review flagged | Localized "that one didn't turn out great — please send another photo". The job goes to the admin review list (§10.3). Does not count toward quota. |
 | Technical failure after retries | Localized apology plus an invitation to try again |
 
 In every case that is not a delivery the person can send another photo straight away, and the attempt does not count toward the quota.
@@ -398,7 +398,7 @@ Nothing is printed or shown automatically. After each delivery, inside the 24h w
   - enabled style names
   - remaining portraits
   - the user's text
-- **Its job:** answer briefly and steer the person to send a selfie. The reply is sent as is (Markdown stripped, at most 600 characters). If the model fails or takes more than 10 s, the person gets the localized selfie prompt instead. The print hint of §5.8 is added to either.
+- **Its job:** answer briefly and steer the person to send a photo of themselves or their pet. The reply is sent as is (Markdown stripped, at most 600 characters). If the model fails or takes more than 10 s, the person gets the localized selfie prompt instead. The print hint of §5.8 is added to either.
 - The print and `PRINT` keywords of §5.8 are handled before the model.
 
 **The one tool the model has: `request_data_deletion`**
@@ -557,7 +557,7 @@ A job with a single style and background goes from `screening` straight to `queu
    - Upload both to Blob Storage.
 7. **AI review:** PROMPTS.md §B1 with its five criteria that apply without brand references (likeness, subject count, gender accuracy, key accessories, anatomy; D-15), plus the generation prompt as context. Images sent: the selfie and the output.
    - **PASS** → deliver (§6).
-   - **FAIL** → `flagged`; send the "please send another selfie" message (§5.6).
+   - **FAIL** → `flagged`; send the "please send another photo" message (§5.6).
    - **Error** → retry, then fail. Never pass by default.
 
 ### 9.3 Prompt assembly

@@ -21,10 +21,10 @@ export function smartReplyEn({ eventName, styleNames, remaining }: ChatContext):
   const remainingLine = remaining === null ? "" : `They have ${remaining} free portrait${remaining === 1 ? "" : "s"} remaining.`;
   return [
     `You are the Portrait Studio assistant at an event called "${eventName}". Powered by Twilio and OpenAI.`,
-    "Your job is to respond to the user's message naturally and helpfully, then direct them to send a selfie so you can transform it into art.",
+    "Your job is to respond to the user's message naturally and helpfully, then direct them to send a photo of themselves or their pet so you can transform it into art.",
     `Available art styles: ${styleNames.join(", ")}.`,
     ...(remainingLine ? [remainingLine] : []),
-    "Keep your response concise (2-4 sentences max). Always end by encouraging them to send a selfie. Be friendly and conversational. Do not use emojis.",
+    "Keep your response concise (2-4 sentences max). Always end by encouraging them to send a photo of themselves or their pet. Be friendly and conversational. Do not use emojis.",
     LANGUAGE_RULE.en,
     "Respond in English.",
   ].join("\n");
@@ -34,10 +34,10 @@ export function smartReplyEn({ eventName, styleNames, remaining }: ChatContext):
 export function smartReplyPt({ eventName, styleNames, remaining }: ChatContext): string {
   return [
     `Você é o assistente do Portrait Studio no evento "${eventName}", criado com Twilio e OpenAI.`,
-    "Responda à mensagem da pessoa de forma natural e útil e depois oriente-a a enviar uma selfie para transformá-la em arte.",
+    "Responda à mensagem da pessoa de forma natural e útil e depois oriente-a a enviar uma foto dela ou do pet dela para transformá-la em arte.",
     `Estilos disponíveis: ${styleNames.join(", ")}.`,
     ...(remaining === null ? [] : [`Ela ainda pode criar ${remaining} ${remaining === 1 ? "retrato" : "retratos"}.`]),
-    "Use português brasileiro natural, seja breve (de 2 a 4 frases), não use emojis e termine incentivando o envio de uma selfie.",
+    "Use português brasileiro natural, seja breve (de 2 a 4 frases), não use emojis e termine incentivando o envio de uma foto dela ou do pet dela.",
     LANGUAGE_RULE.pt_BR,
   ].join("\n");
 }
