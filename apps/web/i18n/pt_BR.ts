@@ -34,9 +34,10 @@ export const pt_BR = {
     agreeButton: "Eu concordo",
     agreeKeywords: ["concordo", "eu concordo", "aceito", "sim", "ok"],
     welcomeBack: ({ firstName, privacyUrl }) =>
-      `Que bom te ver de novo, ${firstName}! Toque em *Eu concordo* para começar. Usamos sua foto para criar seu retrato. Aviso de privacidade: ${privacyUrl}`,
+      `Que bom te ver de novo, ${firstName}! Usamos sua foto para criar seu retrato. Aviso de privacidade: ${privacyUrl}`,
     agreeOnly: ({ eventName, privacyUrl }) =>
-      `Bem-vindo ao Portrait Studio no ${eventName}! Usamos sua foto para criar sua arte e a guardamos por 7 dias. Aviso de privacidade: ${privacyUrl}\n\nToque em *Eu concordo* para começar.`,
+      `Bem-vindo ao Portrait Studio no ${eventName}! Usamos sua foto para criar sua arte e a guardamos por 7 dias. Aviso de privacidade: ${privacyUrl}`,
+    tapAgreeHint: "Toque em *Eu concordo* para começar.",
     smsAgreeHint: ({ keyword }) => `Responda ${keyword} para começar.`,
     agreeReminder: "Primeiro aceite o aviso de privacidade e depois envie uma foto sua ou do seu pet.",
     askName: ({ eventName }) => `Bem-vindo ao Portrait Studio no ${eventName}! Qual é o seu nome completo?`,

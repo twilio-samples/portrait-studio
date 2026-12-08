@@ -35,9 +35,10 @@ export const en = {
     agreeButton: "I agree",
     agreeKeywords: ["agree", "i agree", "yes", "ok"],
     welcomeBack: ({ firstName, privacyUrl }) =>
-      `Welcome back, ${firstName}! Tap *I agree* to start. We process your photo to create your portrait. Privacy notice: ${privacyUrl}`,
+      `Welcome back, ${firstName}! We process your photo to create your portrait. Privacy notice: ${privacyUrl}`,
     agreeOnly: ({ eventName, privacyUrl }) =>
-      `Welcome to Portrait Studio at ${eventName}! We use your photo to create your artwork and keep it for 7 days. Privacy notice: ${privacyUrl}\n\nTap *I agree* to start.`,
+      `Welcome to Portrait Studio at ${eventName}! We use your photo to create your artwork and keep it for 7 days. Privacy notice: ${privacyUrl}`,
+    tapAgreeHint: "Tap *I agree* to start.",
     smsAgreeHint: ({ keyword }) => `Reply ${keyword} to start.`,
     agreeReminder: "Please agree to the privacy notice first, then send a photo of you or your pet.",
     askName: ({ eventName }) => `Welcome to Portrait Studio at ${eventName}! What's your full name?`,

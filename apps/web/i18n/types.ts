@@ -38,6 +38,8 @@ export interface Catalog {
     welcomeBack: (p: { firstName: string; privacyUrl: string }) => string;
     /** Case C: lead collection off. */
     agreeOnly: (p: { eventName: string; privacyUrl: string }) => string;
+    /** Appended to the prompt where the channel has the button (WhatsApp). */
+    tapAgreeHint: string;
     /** SMS only: how to agree without buttons. */
     smsAgreeHint: (p: { keyword: string }) => string;
     /** Reminder sent when someone who has not agreed sends anything else. */

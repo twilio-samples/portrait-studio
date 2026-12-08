@@ -39,7 +39,7 @@ function agreePrompt(c: Catalog, channel: Channel, body: string): OutboundMessag
   const keyword = c.consent.agreeKeywords[0]!.toUpperCase();
   return {
     kind: "buttons",
-    body,
+    body: `${body}\n\n${c.consent.tapAgreeHint}`,
     buttons: [{ id: ACTION.agree, title: c.consent.agreeButton }],
     smsBody: `${body}\n\n${c.consent.smsAgreeHint({ keyword })}`,
   };
