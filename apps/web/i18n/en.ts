@@ -145,6 +145,7 @@ export const en = {
   },
 
   deletion: {
+    requestKeywords: ["forget me", "please forget me", "delete me", "delete my data", "delete my photos", "delete my info", "erase my data", "remove my data"],
     confirm: "Delete all your data from this booth? This can't be undone.",
     yes: "Yes, delete",
     cancel: "Cancel",

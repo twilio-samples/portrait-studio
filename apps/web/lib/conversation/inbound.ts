@@ -26,7 +26,7 @@ import { advanceConsent, beginConsent, type ConsentEffect } from "./consent";
 import { verificationEmailSubstitutions } from "./email-substitutions";
 import { downloadSelfie, isImage, type MediaFetch } from "./media";
 import { resolvePick, route } from "./routing";
-import { type ChatModel, chatReply } from "./chat";
+import { type ChatModel, type ChatOutcome, chatReply } from "./chat";
 import { ACTION } from "./consent";
 import { deleteAddressData } from "./deletion";
 import { afterOptIn, backgroundOptions, handleSelfieFlow, quotaLeft, type SelfieEffect, styleMenu, styleOptions } from "./selfie";
@@ -323,6 +323,9 @@ async function decide(
     return { session, messages: [{ kind: "text", body: c.deletion.cancelled }], effects: [] };
   }
 
+  // A plain deletion request, before menus and the chat model, so it never depends on the model (SPEC §5.10).
+  if (imageCount === 0 && !input.selection && matchesKeyword(input.text, c.deletion.requestKeywords)) return deletionConfirm(session, c);
+
   // Answer to the print / slideshow question (SPEC §5.8, D-24), before anything else.
   // A print reply is sent by the effect, once the print is (or is not) queued.
   if (imageCount === 0) {
@@ -359,14 +362,10 @@ async function decide(
   const r = handleSelfieFlow(session, event, c, { text: input.text, selection: input.selection, images: imageCount, selfieBlob, newJobId: newJobId() });
   // Free text with no active step: the chat model answers, or asks to confirm a deletion (SPEC §5.10).
   if (!r.handled) {
-    const outcome = input.text.trim() ? await chatReply(deps.chat, event.config.language, chatContext(event, c, session), input.text) : ({ kind: "unavailable" } as const);
-    if (outcome.kind === "deletion-requested") {
-      const body = c.deletion.confirm;
-      return {
-        session: { ...session, pendingDeletionConfirm: true },
-        messages: [{ kind: "buttons", body, buttons: [{ id: ACTION.deleteYes, title: c.deletion.yes }, { id: ACTION.deleteCancel, title: c.deletion.cancel }], smsBody: `${body} ${c.deletion.smsHint({ keyword: c.deletion.yesKeyword })}` }],
-        effects: [],
-      };
+    const outcome = input.text.trim() ? await chatReply(deps.chat, event.config.language, chatContext(event, c, session), input.text) : ({ kind: "unavailable" } as ChatOutcome);
+    if (outcome.kind === "deletion-requested") return deletionConfirm(session, c);
+    if (outcome.kind === "unavailable" && outcome.error) {
+      deps.log.warn({ event: "chat_reply_failed", slug: event.slug, err: outcome.error, ms: outcome.ms }, "chat model failed; sent the fallback");
     }
     const left = printsLeft(event, session.counters);
     const hint = left > 0 && session.delivered.length > 0 ? `\n${c.delivery.printHint({ printsLeft: left })}` : "";
@@ -627,6 +626,16 @@ async function runEffect(
 /** What the chat model may know (SPEC §5.10): event name, enabled styles, remaining portraits. */
 function chatContext(event: PortraitEvent, c: Catalog, session: Session) {
   return { eventName: event.config.name, styleNames: event.config.styles.map((id) => c.styles[id].name), remaining: Math.max(0, quotaLeft(session, event)) };
+}
+
+/** Asks to confirm a deletion (SPEC §5.10). Nothing is deleted until the confirmation. */
+function deletionConfirm(session: Session, c: Catalog): Outcome {
+  const body = c.deletion.confirm;
+  return {
+    session: { ...session, pendingDeletionConfirm: true },
+    messages: [{ kind: "buttons", body, buttons: [{ id: ACTION.deleteYes, title: c.deletion.yes }, { id: ACTION.deleteCancel, title: c.deletion.cancel }], smsBody: `${body} ${c.deletion.smsHint({ keyword: c.deletion.yesKeyword })}` }],
+    effects: [],
+  };
 }
 
 /** Matches the event language's print keyword as a word anywhere in the message. */

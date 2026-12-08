@@ -144,6 +144,7 @@ export const pt_BR = {
   },
 
   deletion: {
+    requestKeywords: ["me esqueça", "esqueça-me", "esqueça meus dados", "apague meus dados", "apaga meus dados", "apagar meus dados", "exclua meus dados", "excluir meus dados", "apague minhas fotos"],
     confirm: "Apagar todos os seus dados desta cabine? Isso não pode ser desfeito.",
     yes: "Sim, apagar",
     cancel: "Cancelar",

@@ -181,6 +181,8 @@ export interface Catalog {
 
   /** Data deletion (SPEC §5.10). */
   deletion: {
+    /** Whole messages that ask for deletion without the chat model (matched case/accent/punctuation-insensitively). */
+    requestKeywords: readonly string[];
     confirm: string;
     yes: string;
     cancel: string;
