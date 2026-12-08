@@ -356,6 +356,8 @@ async function decide(
   }
 
   if (unusableMedia) return { session, messages: [{ kind: "text", body: c.selfie.notAnImage }], effects: [] };
+  // A link instead of a picture (some carriers turn MMS into links). We never fetch links: reply instead.
+  if (imageCount === 0 && input.channel === "sms" && hasLink(input.text)) return { session, messages: [{ kind: "text", body: c.selfie.linkNotSupported }], effects: [] };
   // "print" in a message, when nothing else is waiting for an answer (D-28).
   if (imageCount === 0 && session.step === "ready" && event.config.printingEnabled && mentionsPrint(input.text, c)) {
     return { session, messages: [], effects: [{ type: "print-menu" }] };
@@ -640,6 +642,11 @@ function deletionConfirm(session: Session, c: Catalog): Outcome {
     messages: [{ kind: "buttons", body, buttons: [{ id: ACTION.deleteYes, title: c.deletion.yes }, { id: ACTION.deleteCancel, title: c.deletion.cancel }], smsBody: `${body} ${c.deletion.smsHint({ keyword: c.deletion.yesKeyword })}` }],
     effects: [],
   };
+}
+
+/** True when the text contains a web link (http(s):// or www.). */
+function hasLink(text: string): boolean {
+  return /\bhttps?:\/\/\S|\bwww\.\S/i.test(text);
 }
 
 /** Matches the event language's print keyword as a word anywhere in the message. */

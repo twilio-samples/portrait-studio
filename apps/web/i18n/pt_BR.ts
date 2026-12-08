@@ -60,6 +60,7 @@ export const pt_BR = {
     oneAtATime: "Uma de cada vez! Envie uma única foto e nós fazemos a mágica.",
     quotaReached: ({ eventName, max }) =>
       `Você já usou ${max === 1 ? "o seu retrato gratuito" : `os seus ${max} retratos gratuitos`} do ${eventName}. Obrigado pela visita!`,
+    linkNotSupported: "Não conseguimos abrir links. Envie a própria foto como mensagem com imagem (MMS).",
     notAnImage: "Esse arquivo não é uma foto que possamos usar. Envie uma foto sua ou do seu pet como imagem.",
     photoGone: "Essa foto não está mais disponível. Envie uma nova foto, por favor.",
   },

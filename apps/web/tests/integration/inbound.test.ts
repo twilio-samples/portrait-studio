@@ -877,6 +877,17 @@ describe("inbound webhook handler (integration, mocked Twilio + Sync)", () => {
     expect(w.log.warn).toHaveBeenCalledWith(expect.objectContaining({ event: "chat_reply_failed", err: "Error", ms: expect.any(Number) }), expect.any(String));
   });
 
+  it("a photo link on SMS gets a fixed reply; the link is never opened or sent to the chat model", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(SMS, "#ev");
+    await w.say(SMS, "AGREE");
+    const calls = w.chat.calls.length;
+    expect(await w.say(SMS, "https://example.test/me.webp")).toEqual([catalogs.en.selfie.linkNotSupported]);
+    expect(await w.say(SMS, "here: www.example.test/me")).toEqual([catalogs.en.selfie.linkNotSupported]);
+    expect(w.chat.calls.length).toBe(calls);
+    expect(await jobs(w, "ev")).toHaveLength(0);
+  });
+
   it("deletion on SMS: the exact keyword confirms, only right after the question", async () => {
     await liveEvent(w, "ev", { leadCollection: false });
     await w.say(SMS, "#ev");
