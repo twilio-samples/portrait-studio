@@ -126,6 +126,16 @@ describe("the gate holds", () => {
     }
   });
 
+  it("never tells SMS users to tap a button that does not exist", () => {
+    for (const profile of [null, { id: "mem_profile_1", firstName: "Ana" }]) {
+      const r = beginConsent(session(), ev, c, profile, privacyUrl, "sms");
+      const m = r.messages[0] as { body: string; smsBody: string };
+      expect(m.smsBody).not.toMatch(/tap/i);
+      expect(m.smsBody).toContain("Reply AGREE to start.");
+      expect(m.body).toContain("Tap *I agree* to start.");
+    }
+  });
+
   it("accepts exact keywords on SMS but not free text", () => {
     const s = beginConsent(session(), ev, c, null, privacyUrl, "sms").session;
     expect(advanceConsent(s, ev, c, msg("AGREE", { channel: "sms" }), privacyUrl).session.optedIn).toBe(true);
