@@ -71,6 +71,8 @@ export interface Catalog {
     oneAtATime: string;
     quotaReached: (p: { eventName: string; max: number }) => string;
     notAnImage: string;
+    /** SMS only: the message has a link but no attached picture. We never open links. */
+    linkNotSupported: string;
     /** A menu from earlier in the chat names a photo that is gone (expired, replaced or removed) (D-48). */
     photoGone: string;
   };

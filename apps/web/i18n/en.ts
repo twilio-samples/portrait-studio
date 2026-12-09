@@ -61,6 +61,7 @@ export const en = {
     oneAtATime: "One at a time! Send a single photo and we'll work our magic.",
     quotaReached: ({ eventName, max }) =>
       `You've already used your ${max} free ${max === 1 ? "portrait" : "portraits"} for ${eventName}. Thanks for stopping by!`,
+    linkNotSupported: "We can't open links. Please send the photo itself as a picture message.",
     notAnImage: "That file isn't a photo we can use. Please send a photo of you or your pet as an image.",
     photoGone: "That photo isn't available any more. Please send a new photo.",
   },

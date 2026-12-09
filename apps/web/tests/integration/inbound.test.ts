@@ -877,6 +877,55 @@ describe("inbound webhook handler (integration, mocked Twilio + Sync)", () => {
     expect(w.log.warn).toHaveBeenCalledWith(expect.objectContaining({ event: "chat_reply_failed", err: "Error", ms: expect.any(Number) }), expect.any(String));
   });
 
+  it("a photo link on SMS gets a fixed reply; the link is never opened or sent to the chat model", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(SMS, "#ev");
+    await w.say(SMS, "AGREE");
+    const calls = w.chat.calls.length;
+    expect(await w.say(SMS, "https://example.test/me.webp")).toEqual([catalogs.en.selfie.linkNotSupported]);
+    expect(await w.say(SMS, "here: www.example.test/me")).toEqual([catalogs.en.selfie.linkNotSupported]);
+    expect(w.chat.calls.length).toBe(calls);
+    expect(await jobs(w, "ev")).toHaveLength(0);
+  });
+
+  it("links on SMS: bare domains with a path count, plain words with a dot do not", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(SMS, "#ev");
+    await w.say(SMS, "AGREE");
+    expect(await w.say(SMS, "Photo: mms.example.com/a1b2")).toEqual([catalogs.en.selfie.linkNotSupported]);
+    expect(await w.say(SMS, "bit.ly/abc")).toEqual([catalogs.en.selfie.linkNotSupported]);
+    const calls = w.chat.calls.length;
+    expect(await w.say(SMS, "hi.there")).toEqual([w.chat.text]);
+    expect(w.chat.calls.length).toBe(calls + 1);
+  });
+
+  it("a link on WhatsApp is not special: the chat model answers", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(WA, "#ev");
+    await w.say(WA, "", { selection: ACTION.agree });
+    expect(await w.say(WA, "https://example.test/me.webp")).toEqual([w.chat.text]);
+  });
+
+  it("a link in the text next to an attached photo: the photo is processed", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(SMS, "#ev");
+    await w.say(SMS, "AGREE");
+    expect(await w.say(SMS, "https://example.test/me.webp", selfieMsg)).toEqual([catalogs.en.selfie.checking]);
+  });
+
+  it("a link does not block sign-up", async () => {
+    await liveEvent(w, "ev", { leadCollection: true });
+    await w.say(SMS, "#ev");
+    expect(await w.say(SMS, "www.mysite.com")).toEqual([catalogs.en.consent.nameInvalid]);
+  });
+
+  it("a link does not block the print keyword", async () => {
+    await liveEvent(w, "ev", { leadCollection: false, printingEnabled: true });
+    await w.say(SMS, "#ev");
+    await w.say(SMS, "AGREE");
+    expect(await w.say(SMS, "print www.example.test")).toEqual([catalogs.en.delivery.printMenuEmpty]);
+  });
+
   it("deletion on SMS: the exact keyword confirms, only right after the question", async () => {
     await liveEvent(w, "ev", { leadCollection: false });
     await w.say(SMS, "#ev");
