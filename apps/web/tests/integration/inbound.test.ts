@@ -839,6 +839,44 @@ describe("inbound webhook handler (integration, mocked Twilio + Sync)", () => {
     expect(await readStats(w.sync, "aaa")).toMatchObject({ deletionRequests: 1 });
   });
 
+  it("a plain deletion phrase asks to confirm without the chat model, even if the model is down (SPEC §5.10)", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(SMS, "#ev");
+    await w.say(SMS, "AGREE");
+    w.chat.next = "fail";
+    const calls = w.chat.calls.length;
+    expect((await w.say(SMS, "Forget me!"))[0]).toContain("Reply DELETE to confirm");
+    expect(w.chat.calls.length).toBe(calls);
+    expect(await w.say(SMS, "DELETE")).toEqual([catalogs.en.deletion.done]);
+  });
+
+  it("a deletion phrase in another supported language works too; the confirmation stays in the event language", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(WA, "#ev");
+    await w.say(WA, "", { selection: ACTION.agree });
+    w.chat.next = "fail";
+    expect(await w.say(WA, "Apague meus dados")).toEqual([catalogs.en.deletion.confirm]);
+  });
+
+  it("logs an empty model reply separately from a failure", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(WA, "#ev");
+    await w.say(WA, "", { selection: ACTION.agree });
+    w.chat.text = "   ";
+    expect(await w.say(WA, "what can you do?")).toEqual([catalogs.en.selfie.ask]);
+    expect(w.log.info).toHaveBeenCalledWith(expect.objectContaining({ event: "chat_reply_empty" }), expect.any(String));
+    expect(w.log.warn).not.toHaveBeenCalledWith(expect.objectContaining({ event: "chat_reply_failed" }), expect.any(String));
+  });
+
+  it("logs when the chat model fails, with the error and how long it took", async () => {
+    await liveEvent(w, "ev", { leadCollection: false });
+    await w.say(WA, "#ev");
+    await w.say(WA, "", { selection: ACTION.agree });
+    w.chat.next = "fail";
+    expect(await w.say(WA, "what can you do?")).toEqual([catalogs.en.selfie.ask]);
+    expect(w.log.warn).toHaveBeenCalledWith(expect.objectContaining({ event: "chat_reply_failed", err: "Error", ms: expect.any(Number) }), expect.any(String));
+  });
+
   it("deletion on SMS: the exact keyword confirms, only right after the question", async () => {
     await liveEvent(w, "ev", { leadCollection: false });
     await w.say(SMS, "#ev");

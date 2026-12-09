@@ -1,7 +1,9 @@
 import type OpenAI from "openai";
+import { APIConnectionError, APIConnectionTimeoutError, APIError, APIUserAbortError } from "openai";
 import { type ChatContext, DELETION_TOOL, smartReplyEn, smartReplyPt } from "../prompts/chat";
 
-export type ChatOutcome = { kind: "reply"; text: string } | { kind: "deletion-requested" } | { kind: "unavailable" };
+export type ChatOutcome = { kind: "reply"; text: string } | { kind: "deletion-requested" } /** `failure` says why the model gave nothing usable; absent when it was not called. */
+  | { kind: "unavailable"; failure?: { reason: "error" | "empty"; error?: string; ms: number } };
 
 export interface ChatModel {
   client: OpenAI;
@@ -18,6 +20,7 @@ const MAX_REPLY = 600;
  * the caller falls back to the localized selfie prompt.
  */
 export async function chatReply(model: ChatModel, locale: "en" | "pt_BR", ctx: ChatContext, text: string, signal?: AbortSignal): Promise<ChatOutcome> {
+  const started = Date.now();
   try {
     const r = await model.client.responses.create(
       {
@@ -33,10 +36,23 @@ export async function chatReply(model: ChatModel, locale: "en" | "pt_BR", ctx: C
     );
     if (r.output.some((o) => o.type === "function_call" && o.name === DELETION_TOOL.name)) return { kind: "deletion-requested" };
     const reply = plain(r.output_text);
-    return reply ? { kind: "reply", text: reply } : { kind: "unavailable" };
-  } catch {
-    return { kind: "unavailable" };
+    return reply ? { kind: "reply", text: reply } : { kind: "unavailable", failure: { reason: "empty", ms: Date.now() - started } };
+  } catch (err) {
+    return { kind: "unavailable", failure: { reason: "error", error: describeError(err), ms: Date.now() - started } };
   }
+}
+
+/**
+ * The error class and HTTP status only. Provider messages can carry request
+ * details or part of the API key, so they are never logged.
+ */
+export function describeError(err: unknown): string {
+  // Order matters: the timeout is a connection error, and both are API errors.
+  if (err instanceof APIConnectionTimeoutError) return "timeout";
+  if (err instanceof APIUserAbortError) return "aborted";
+  if (err instanceof APIConnectionError) return "connection error";
+  if (err instanceof APIError) return `api error ${err.status ?? "?"}`;
+  return err instanceof Error ? err.name : typeof err;
 }
 
 /** WhatsApp and SMS show Markdown literally: strip the common marks the model may still add. */

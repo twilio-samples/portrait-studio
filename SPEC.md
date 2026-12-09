@@ -403,6 +403,8 @@ Nothing is printed or shown automatically. After each delivery, inside the 24h w
 
 **The one tool the model has: `request_data_deletion`**
 - It is called when the user asks to delete their data, in any language.
+- A message that is exactly a deletion phrase of any supported language ("forget me", "delete my data", "apague meus dados", …) asks for the same confirmation without the model, before any menu. The confirmation is in the event language. Deletion then never depends on the model being up or fast.
+- A model failure is logged as `chat_reply_failed`, with the kind of error (timeout, connection error, API status) and the time it took, never the provider's message. An empty reply is logged as `chat_reply_empty`.
 - The tool does not delete anything. It sets `pendingDeletionConfirm` and sends a quick-reply confirmation: "Delete all your data from this booth? This can't be undone." with **Yes, delete** and **Cancel**.
 - **On "Yes, delete"** (the button payload, not free text):
   1. Delete everything belonging to that address across **all events**: sessions, jobs, slideshow entries, print-queue items, share links, leads, bindings, the event picker, and blobs (selfies and generated images). Only the button confirms on WhatsApp; on SMS the exact keyword (`DELETE` / `APAGAR`) right after the question. Anything else cancels (D-30).
