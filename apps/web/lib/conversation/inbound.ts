@@ -356,8 +356,6 @@ async function decide(
   }
 
   if (unusableMedia) return { session, messages: [{ kind: "text", body: c.selfie.notAnImage }], effects: [] };
-  // A link instead of a picture (some carriers turn MMS into links). We never fetch links: reply instead.
-  if (imageCount === 0 && input.channel === "sms" && hasLink(input.text)) return { session, messages: [{ kind: "text", body: c.selfie.linkNotSupported }], effects: [] };
   // "print" in a message, when nothing else is waiting for an answer (D-28).
   if (imageCount === 0 && session.step === "ready" && event.config.printingEnabled && mentionsPrint(input.text, c)) {
     return { session, messages: [], effects: [{ type: "print-menu" }] };
@@ -365,6 +363,9 @@ async function decide(
   const r = handleSelfieFlow(session, event, c, { text: input.text, selection: input.selection, images: imageCount, selfieBlob, newJobId: newJobId() });
   // Free text with no active step: the chat model answers, or asks to confirm a deletion (SPEC §5.10).
   if (!r.handled) {
+    // A link instead of a picture (some carriers turn MMS into links). We never fetch links, and the
+    // chat model cannot open them either: reply instead of letting it answer as if it had seen a photo.
+    if (input.channel === "sms" && hasLink(input.text)) return { session, messages: [{ kind: "text", body: c.selfie.linkNotSupported }], effects: [] };
     const outcome = input.text.trim() ? await chatReply(deps.chat, event.config.language, chatContext(event, c, session), input.text) : ({ kind: "unavailable" } as ChatOutcome);
     if (outcome.kind === "deletion-requested") return deletionConfirm(session, c);
     const failure = outcome.kind === "unavailable" ? outcome.failure : undefined;
@@ -644,9 +645,12 @@ function deletionConfirm(session: Session, c: Catalog): Outcome {
   };
 }
 
-/** True when the text contains a web link (http(s):// or www.). */
+/**
+ * True when the text contains a web link: http(s)://, www., or a domain followed by a path
+ * (`bit.ly/abc`). A bare `name.tld` is not matched: typos like "hi.there" are common.
+ */
 function hasLink(text: string): boolean {
-  return /\bhttps?:\/\/\S|\bwww\.\S/i.test(text);
+  return /\bhttps?:\/\/\S|\bwww\.\S|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\/\S/i.test(text);
 }
 
 /** Matches the event language's print keyword as a word anywhere in the message. */
