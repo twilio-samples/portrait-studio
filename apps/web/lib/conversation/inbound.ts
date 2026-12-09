@@ -323,8 +323,9 @@ async function decide(
     return { session, messages: [{ kind: "text", body: c.deletion.cancelled }], effects: [] };
   }
 
-  // A plain deletion request, before menus and the chat model, so it never depends on the model (SPEC §5.10).
-  if (imageCount === 0 && !input.selection && matchesKeyword(input.text, c.deletion.requestKeywords)) return deletionConfirm(session, c);
+  // A plain deletion request, in any supported language, before menus and the chat model,
+  // so it never depends on the model (SPEC §5.10).
+  if (imageCount === 0 && !input.selection && matchesKeyword(input.text, DELETION_PHRASES)) return deletionConfirm(session, c);
 
   // Answer to the print / slideshow question (SPEC §5.8, D-24), before anything else.
   // A print reply is sent by the effect, once the print is (or is not) queued.
@@ -364,9 +365,9 @@ async function decide(
   if (!r.handled) {
     const outcome = input.text.trim() ? await chatReply(deps.chat, event.config.language, chatContext(event, c, session), input.text) : ({ kind: "unavailable" } as ChatOutcome);
     if (outcome.kind === "deletion-requested") return deletionConfirm(session, c);
-    if (outcome.kind === "unavailable" && outcome.error) {
-      deps.log.warn({ event: "chat_reply_failed", slug: event.slug, err: outcome.error, ms: outcome.ms }, "chat model failed; sent the fallback");
-    }
+    const failure = outcome.kind === "unavailable" ? outcome.failure : undefined;
+    if (failure?.reason === "error") deps.log.warn({ event: "chat_reply_failed", slug: event.slug, err: failure.error, ms: failure.ms }, "chat model failed; sent the fallback");
+    else if (failure?.reason === "empty") deps.log.info({ event: "chat_reply_empty", slug: event.slug, ms: failure.ms }, "chat model reply was empty; sent the fallback");
     const left = printsLeft(event, session.counters);
     const hint = left > 0 && session.delivered.length > 0 ? `\n${c.delivery.printHint({ printsLeft: left })}` : "";
     // The model's reply, or the localized selfie prompt if it is unavailable. It never changes state.
@@ -627,6 +628,9 @@ async function runEffect(
 function chatContext(event: PortraitEvent, c: Catalog, session: Session) {
   return { eventName: event.config.name, styleNames: event.config.styles.map((id) => c.styles[id].name), remaining: Math.max(0, quotaLeft(session, event)) };
 }
+
+/** Deletion phrases of every catalog: an attendee may not write in the event language. */
+const DELETION_PHRASES = Object.values(catalogs).flatMap((cat) => cat.deletion.requestKeywords);
 
 /** Asks to confirm a deletion (SPEC §5.10). Nothing is deleted until the confirmation. */
 function deletionConfirm(session: Session, c: Catalog): Outcome {
