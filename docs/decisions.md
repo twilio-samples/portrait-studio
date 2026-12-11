@@ -800,3 +800,15 @@ Some events have no big screen. A per-event setting, **Booth screen**, on by def
 - **Checked:** unit tests for the counting and the token, and that `openssl` in `deploy.sh` derives the same token as the app. On Azure (2026-12-03, two temporary Container Apps in the real environment,
   created with the same `az` arguments as `deploy.sh`): the rule polls every 15–30 s with the bearer token; demand 0 scaled the app to zero after the 300 s cooldown, and the revision then reports
   `Provisioned` / `ScaledToZero` (the deploy check accepts this); demand 1 started a replica within about 70 s; an unreadable response (`{"demand": null}`) for over 7 minutes left the running replica alone.
+
+### D-59 Anime prompt: the josei moe text, minus what the shared pieces already say (changes §8.1)
+*2026-12-04. The new anime text (Michelle Duke) was committed to `styles.ts` alone; it repeated or contradicted the pieces around it, and the snapshots failed.*
+- **Left out of the pasted text:** "solid, pure flat white background" (the guest's background line decides; for an uploaded background the prompt asks for a transparent cut-out); "fill the vertical frame from bottom to top"
+  (it beat the top margin before, #35: only "no big gaps at the bottom or sides" stays); "include everyone, add no extra people or background objects" and "(or pets)" (the scene line, the animal line and the final reminder
+  already fix the count and say animals stay animals); the second "strictly preserve skin tone, hair, eye and clothing colors" (the anime preserve line says it, and it sat in a paragraph the Kings path does not swap, so
+  "clothing colors" fought the jersey); the sunglasses sentence written out next to `${SUNGLASSES}` (it appeared twice).
+- **Added back:** "unless the branding instructions below replace them" after the items the people wear (the Kings jersey replaces them), as in #34.
+- **Wording:** "the subjects of the photo" and "each person's facial structure" instead of "the person(s)": a photo of a pet alone has no people (D-56).
+- **Kept on purpose:** "completely re-draw the facial structure". It is the point of the style and works with the anime preserve line. In the Kings path the brand preserve line (`facial structure`) still disagrees; not changed.
+- **Watch:** the rosy blush and warm light bloom against "keep the exact skin tone", on darker skin.
+- **Guard:** a unit test checks the anime prompt has no background of its own, no fill-to-the-top, and says the preserve and sunglasses rules once. **Not checked:** image quality; no portraits were generated with the new text.

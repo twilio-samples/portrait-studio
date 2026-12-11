@@ -27,6 +27,22 @@ describe("prompt builder (SPEC §9.3)", () => {
       expect(buildPrompt(style, "gradient", { subjects: 1, pet: null }), style).toContain("never draw eyes on or through them");
   });
 
+  it("anime leaves the background, the top margin and the head count to the shared pieces (D-59)", () => {
+    const scene = { subjects: 1, pet: null };
+    const p = buildPrompt("anime", "uploaded", scene);
+    // No background of its own: the guest's choice (here a transparent cut-out) decides.
+    expect(p).not.toMatch(/white background/i);
+    expect(p).toContain("fully transparent");
+    // No "fill the frame to the top": that beat the top margin once (#35).
+    expect(p).not.toMatch(/bottom to top|top or bottom/i);
+    expect(p).toContain("Top margin:");
+    // Preserve and sunglasses rules appear once, not twice.
+    expect(p.split("never draw eyes on or through them").length - 1).toBe(1);
+    expect(p.split("Preserve accurately for every subject").length - 1).toBe(1);
+    // A group is counted by the scene line only.
+    expect(buildPrompt("anime", "gradient", { subjects: 3, pet: null })).not.toMatch(/Include everyone|add no extra people/i);
+  });
+
   it("adds the scene line and the matching final reminder for groups and pets", () => {
     const group = buildPrompt("anime", "original", { subjects: 3, pet: null });
     expect(group).toContain("exactly 3 HUMAN subjects");
